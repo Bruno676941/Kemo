@@ -12,6 +12,14 @@ public class TransicaoFase : MonoBehaviour
 
     public string proximaFase;
 
+    public GameObject PainelMenuInicial;
+
+    void Start()
+    {
+        TelaTransicao.SetActive(false);
+        PainelMenuInicial.SetActive(true);
+    }
+
     private void OnTriggerEnter(Collider other)
     {
         if (!other.CompareTag("Player"))
@@ -50,5 +58,10 @@ public class TransicaoFase : MonoBehaviour
         yield return new WaitForSeconds(3f);
 
         SceneManager.LoadScene(proximaFase);
+    }
+
+    public void BotaoStartFuncional()
+    {
+        PainelMenuInicial.SetActive(false);
     }
 }
