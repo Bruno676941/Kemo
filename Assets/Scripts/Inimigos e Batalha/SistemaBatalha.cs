@@ -20,6 +20,8 @@ public class SistemaBatalha: MonoBehaviour
     public int PlayerHP;
 
     public int iniciativa;
+
+    [Header("Referências")]
     public Transform Jogador;
     public Vector3 PosicaoAnteriorJogador;
     public Vector3 PosicaoAnteriorInimigo;
@@ -29,6 +31,7 @@ public class SistemaBatalha: MonoBehaviour
     public TMP_Text TextoTurno;
     public TMP_Text TextoPocoes;
 
+    [Header("Canvas")]
     public GameObject PainelBatalha;
 
     public GameObject BotaoContinuar;
@@ -53,6 +56,7 @@ public class SistemaBatalha: MonoBehaviour
     public GameObject PainelGameOver;
     void Start()
     {
+
         AtualizarUI();
         statusJogador.InicializarStatus();
         PlayerHP = statusJogador.vida;
