@@ -4,18 +4,37 @@ using UnityEngine.SceneManagement;
 
 public class Inventario : MonoBehaviour
 {
+    [Header("Itens")]   
         public int Chaves;
         public int Pocoes;
-        public TMP_Text TextoInventario;
-        public GameObject PainelInventario;
         public int Moedas;
-
+        public int ItemAtual;
+    [Header("Referências")]
+    public TMP_Text TextoMoedas;
+    public TMP_Text TextoChaves;
+    public TMP_Text TextoPocoes;
+    public TMP_Text TextoVida;
+    public GameObject PainelInventario;
     public GameObject GerenciadorJogo;
-    
+    public SistemaBatalha sistemaBatalha;
+    public TMP_Text VidaContador;
+
     void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        TextoInventario =
-            GameObject.Find("TextoInventario")
+        TextoMoedas =
+            GameObject.Find("TextoMoedas")
+            .GetComponent<TMP_Text>();
+
+        TextoChaves =
+            GameObject.Find("TextoChaves")
+            .GetComponent<TMP_Text>();
+
+        TextoPocoes =
+            GameObject.Find("TextoPocoes")
+            .GetComponent<TMP_Text>();
+
+        TextoVida =
+            GameObject.Find("TextoVida")
             .GetComponent<TMP_Text>();
 
         PainelInventario =
@@ -25,25 +44,41 @@ public class Inventario : MonoBehaviour
     }
     public void AtualizarInventario()
     {
-        TextoInventario.text =
-            "Inventário \n" +
-            "\nMoedas: " + Moedas +
-            "\nChaves: " + Chaves +
-            "\nPoções: " + Pocoes;
+        TextoMoedas.text = "" + Moedas;
+        TextoChaves.text = "" + Chaves;
+        TextoPocoes.text = "" + Pocoes;
+        TextoVida.text = "" + sistemaBatalha.PlayerHP;
     }
 
     void Start()
     {
         AtualizarInventario();
+        
     }
 
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.I))
+        if (Input.GetKeyDown(KeyCode.Tab))
         {
             PainelInventario.SetActive(
                 !PainelInventario.activeSelf
             );
         }
+    }
+    void OnEnable()
+    {
+        ItemAtual = 0;
+
+        if (sistemaBatalha == null)
+        {
+            return;
+        }
+
+        if (VidaContador == null)
+        {
+            return;
+        }
+
+        VidaContador.text = sistemaBatalha.PlayerHP.ToString();
     }
 }
