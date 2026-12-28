@@ -1,17 +1,27 @@
+using UnityEditor.Build.Content;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class Movimento : MonoBehaviour
 {
     private CharacterController controller;
 
+    [Header("Referências")]
     public Transform Player;
     public Transform CameraTransform;
+    public bool pausado = false;
+    public GameObject PainelPause;
+    public GameObject PainelOpcoes;
 
+    [Header("Movimento")]
     public float VelocidadeMovimento = 5f;
     public float VelocidadeCorrida = 8f;
+    public float suavidadeRotacao = 5f;
+
+    [Header("Pulo")]
     public float ForcaPulo = 7f;
     public float Gravidade = -9.81f;
-    public float suavidadeRotacao = 5f;
+   
 
     private float VelocidadeY;
 
@@ -72,5 +82,43 @@ public class Movimento : MonoBehaviour
                 suavidadeRotacao * Time.deltaTime
             );
         }
+        if (Input.GetKeyDown(KeyCode.Escape))
+        {
+            if (pausado)
+            {
+                Continuar();
+            }
+            else
+            {
+                Pausar();
+            }
+        }
+    }
+    public void Pausar()
+    {
+        Time.timeScale = 0f;
+        pausado = true;
+        PainelPause.SetActive(true);
+    }
+    public void Continuar()
+    {
+        Time.timeScale = 1f;
+        pausado = false;
+        PainelPause.SetActive(false);
+    }
+    public void Sair()
+    {
+        SceneManager.LoadScene("Menu");
+    }
+    public void Opções()
+    {
+        PainelPause.SetActive(false);
+        PainelOpcoes.SetActive(true);
+    }
+    public void Voltar()
+    {
+        PainelOpcoes.SetActive(false);
+        PainelPause.SetActive(true);
+
     }
 }
