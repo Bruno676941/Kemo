@@ -18,7 +18,7 @@ public class SistemaBatalha: MonoBehaviour
 {
     public EstadoBatalha estadoAtual;
     public int PlayerHP;
-
+    public bool defendendo = false;
     public int iniciativa;
     public Transform Jogador;
     public Vector3 PosicaoAnteriorJogador;
@@ -34,6 +34,7 @@ public class SistemaBatalha: MonoBehaviour
     public GameObject BotaoContinuar;
 
     public Button BotaoAtaque;
+    public Button BotaoDefesa;
 
     public Button BotaoItem;
 
@@ -104,10 +105,25 @@ public class SistemaBatalha: MonoBehaviour
         TextoResultado.gameObject.SetActive(false);
         BotaoContinuar.SetActive(false);
         BotaoItem.gameObject.SetActive(true);
+        BotaoDefesa.gameObject.SetActive(true);
         DefinirPrimeiroTurno();
         movimentoJogador.enabled = false;
 
 
+    }
+    public void defesa()
+    {
+        if (estadoAtual != EstadoBatalha.TurnoJogador)
+        {
+            return;
+        }
+        defendendo = true;
+        estadoAtual = EstadoBatalha.TurnoInimigo;
+        BotaoDefesa.interactable = false;
+        BotaoAtaque.interactable = false;
+        BotaoItem.interactable = false;
+        StartCoroutine(AtaqueInimigo());
+        
     }
     public void Atacar()
     {
@@ -139,6 +155,7 @@ public class SistemaBatalha: MonoBehaviour
             TextoTurno.gameObject.SetActive(false);
             BotaoAtaque.gameObject.SetActive(false);
             BotaoItem.gameObject.SetActive(false);
+            BotaoDefesa.gameObject.SetActive(false);
             movimentoJogador.enabled = true;
             return;
         }
@@ -152,6 +169,7 @@ public class SistemaBatalha: MonoBehaviour
             TextoTurno.gameObject.SetActive(false);
             BotaoAtaque.gameObject.SetActive(false);
             BotaoItem.gameObject.SetActive(false);
+            BotaoDefesa.gameObject.SetActive(false);
             movimentoJogador.enabled = true;
             return;
         }
@@ -162,6 +180,7 @@ public class SistemaBatalha: MonoBehaviour
         TextoResultado.gameObject.SetActive(true);
         BotaoAtaque.interactable = false;
         BotaoItem.interactable = false;
+        BotaoDefesa.interactable = false;
         StartCoroutine(AtaqueInimigo());
 
     }
@@ -198,6 +217,7 @@ public class SistemaBatalha: MonoBehaviour
 
             BotaoAtaque.interactable = true;
             BotaoItem.interactable = true;
+            BotaoDefesa.interactable = true;
         }
         else
         {
@@ -205,6 +225,7 @@ public class SistemaBatalha: MonoBehaviour
 
             BotaoAtaque.interactable = false;
             BotaoItem.interactable = false;
+            BotaoDefesa.interactable = false;
 
             StartCoroutine(AtaqueInimigo());
         }
@@ -215,7 +236,17 @@ public class SistemaBatalha: MonoBehaviour
 
         yield return new WaitForSeconds(1f);
 
-        PlayerHP -= inimigoAtual.Dano;
+        if (defendendo == true)
+        {
+            PlayerHP -= Mathf.CeilToInt(inimigoAtual.Dano / 2);
+            defendendo = false;
+        }
+
+        else
+        {
+            PlayerHP -= inimigoAtual.Dano;
+        }
+       
 
         if (PlayerHP <= 0)
         {
@@ -237,6 +268,7 @@ public class SistemaBatalha: MonoBehaviour
         TextoTurno.text = "Turno do Jogador";
         BotaoAtaque.interactable = true;
         BotaoItem.interactable = true;
+        BotaoDefesa.interactable = true;
     }
 
     public void ReiniciarJogo()
@@ -280,6 +312,7 @@ public class SistemaBatalha: MonoBehaviour
         PlayerHPTexto.gameObject.SetActive(false);
         InimigoHPTexto.gameObject.SetActive(false);
         TextoTurno.gameObject.SetActive(false);
+        BotaoDefesa.gameObject.SetActive(false);
         TextoPocoes.text =
     "Pocoes: " + inventario.Pocoes;
     }
@@ -292,6 +325,7 @@ public class SistemaBatalha: MonoBehaviour
         TextoTurno.gameObject.SetActive(true);
         PlayerHPTexto.gameObject.SetActive(true);
         InimigoHPTexto.gameObject.SetActive(true);
+        BotaoDefesa.gameObject.SetActive(true);
     }
     public void UsarPocao()
     {
