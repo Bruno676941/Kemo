@@ -1,5 +1,6 @@
 using System.Collections;
 using Unity.VisualScripting;
+using UnityEditor.Animations;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -17,29 +18,46 @@ public class CursorMenu : MonoBehaviour
     public float distanciaEntreOpcoes = 50f;
     public float velocidadePisca = 5f;
     private Vector2 posicaoInicial;
+    private Coroutine PiscaPisca;
 
 
     void Start()
     {
         posicaoInicial = Cursor.anchoredPosition;
         AtualizarCursor();
-        StartCoroutine(PiscarCursor());
     }
 
-    // Update is called once per frame
+    void OnEnable()
+    {
+        PiscaPisca = StartCoroutine(PiscarCursor());
+    }
+    void OnDisable()
+    {
+        if (PiscaPisca != null)
+        {
+            StopCoroutine(PiscaPisca);
+            PiscaPisca = null;
+        }
+        if (cursorImage != null)
+        {
+            Color cor = cursorImage.color;
+            cor.a = 1f;
+            cursorImage.color = cor;
+        }
+    }
     void Update()
     {
         if (botoes.Length == 0)
         {
             return;
         }
-        if (Input.GetKeyDown(KeyCode.DownArrow))
+        if (Input.GetKeyDown(KeyCode.DownArrow) || (Input.GetKeyDown(KeyCode.S)))
         {
             OpcaoAtual = Mathf.Min(OpcaoAtual + 1, QuantidadeOpcoes - 1);
        
             AtualizarCursor();
         }
-        if (Input.GetKeyDown(KeyCode.UpArrow))
+        if (Input.GetKeyDown(KeyCode.UpArrow) || (Input.GetKeyDown(KeyCode.W)))
         {
             OpcaoAtual = Mathf.Max(OpcaoAtual - 1, 0);
  

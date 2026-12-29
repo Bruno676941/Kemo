@@ -18,12 +18,31 @@ public class CursorLoja : MonoBehaviour
     public float distanciaEntreOpcoes = 50f;
     public float velocidadePisca = 5f;
     private Vector2 posicaoInicial;
+    private Coroutine PiscaPisca;
 
     void Start()
     {
         posicaoInicial = CursorLoj.anchoredPosition;
-        StartCoroutine(PiscarCursor());
         AtualizarCursor();
+    }
+
+    void OnEnable()
+    {
+        PiscaPisca = StartCoroutine(PiscarCursor());
+    }
+    void OnDisable()
+    {
+        if (PiscaPisca != null)
+        {
+            StopCoroutine(PiscaPisca);
+            PiscaPisca = null;
+        }
+        if (CursorI != null)
+        {
+            Color cor = CursorI.color;
+            cor.a = 1f;
+            CursorI.color = cor;
+        }
     }
     public void SelecionarOpcao(int indice)
     {
@@ -48,12 +67,12 @@ public class CursorLoja : MonoBehaviour
             cor.a = 1f;
             CursorI.color = cor;
 
-            yield return new WaitForSecondsRealtime(0.8f);
+            yield return new WaitForSecondsRealtime(0.5f);
 
             cor.a = 0f;
             CursorI.color = cor;
 
-            yield return new WaitForSecondsRealtime(0.8f);
+            yield return new WaitForSecondsRealtime(0.5f);
         }
     }
     void Update()
@@ -62,13 +81,13 @@ public class CursorLoja : MonoBehaviour
         {
             return;
         }
-        if (Input.GetKeyDown(KeyCode.DownArrow))
+        if (Input.GetKeyDown(KeyCode.DownArrow) || (Input.GetKeyDown(KeyCode.S)))
         {
             OpcaoAtual = Mathf.Min(OpcaoAtual + 1, QuantidadeOpcoes - 1);
 
             AtualizarCursor();
         }
-        if (Input.GetKeyDown(KeyCode.UpArrow))
+        if (Input.GetKeyDown(KeyCode.UpArrow) || (Input.GetKeyDown(KeyCode.W)))
         {
             OpcaoAtual = Mathf.Max(OpcaoAtual - 1, 0);
 

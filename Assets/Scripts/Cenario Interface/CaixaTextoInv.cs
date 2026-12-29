@@ -25,8 +25,6 @@ public class CaixaTextoInv : MonoBehaviour
         {
             return;
         }
-
-        // Verifica se o painel do inventário está ativo.
         bool inventarioAberto = painelAtivo.gameObject.activeInHierarchy;
 
         CaixaTexto.SetActive(inventarioAberto);

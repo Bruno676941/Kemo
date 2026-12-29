@@ -19,6 +19,7 @@ public class Inventario : MonoBehaviour
     public SistemaBatalha sistemaBatalha;
     public TMP_Text VidaContador;
 
+    private Movimento movimentoJogador;
     void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         TextoMoedas =
@@ -54,19 +55,25 @@ public class Inventario : MonoBehaviour
     {
         AtualizarInventario();
         
+
     }
 
     void Update()
     {
         if (Input.GetKeyDown(KeyCode.Tab))
         {
-            PainelInventario.SetActive(
-                !PainelInventario.activeSelf
-            );
+            PainelInventario.SetActive(!PainelInventario.activeSelf);
+
+            if (movimentoJogador != null)
+            {
+                movimentoJogador.enabled = !PainelInventario.activeSelf;
+            }
         }
     }
     void OnEnable()
     {
+        movimentoJogador = FindAnyObjectByType<Movimento>();
+            
         ItemAtual = 0;
 
         if (sistemaBatalha == null)
@@ -80,5 +87,12 @@ public class Inventario : MonoBehaviour
         }
 
         VidaContador.text = sistemaBatalha.PlayerHP.ToString();
+    }
+    void OnDisable()
+    {
+        if (movimentoJogador != null)
+        {
+            movimentoJogador.enabled = true;
+        }
     }
 }

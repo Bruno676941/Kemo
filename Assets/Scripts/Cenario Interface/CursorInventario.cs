@@ -18,29 +18,46 @@ public class CursorInventario : MonoBehaviour
     public float distanciaEntreOpcoes = 50f;
     public float velocidadePisca = 5f;
     private Vector2 posicaoInicial;
+    private Coroutine PiscaPisca;
 
 
     void Start()
     {
         posicaoInicial = CursorInv.anchoredPosition;
-        StartCoroutine(PiscarCursor());
         AtualizarCursor();
     }
 
-    // Update is called once per frame
+    void OnEnable()
+    {
+        PiscaPisca = StartCoroutine(PiscarCursor());
+    }
+    void OnDisable()
+    {
+        if (PiscaPisca != null)
+        {
+            StopCoroutine(PiscaPisca);
+            PiscaPisca = null;
+        }
+        if (cursorImage != null)
+        {
+            Color cor = cursorImage.color;
+            cor.a = 1f;
+            cursorImage.color = cor;
+        }
+    }
     void Update()
     {
         if (opcoes.Length == 0)
         {
             return;
         }
-        if (Input.GetKeyDown(KeyCode.RightArrow))
+        if (Input.GetKeyDown(KeyCode.RightArrow) || (Input.GetKeyDown(KeyCode.D)))
         {
             OpcaoAtual = Mathf.Min(OpcaoAtual + 1, QuantidadeOpcoes - 1);
        
             AtualizarCursor();
         }
-        if (Input.GetKeyDown(KeyCode.LeftArrow))
+        if (Input.GetKeyDown(KeyCode.LeftArrow) || (Input.GetKeyDown(KeyCode.A)))
         {
             OpcaoAtual = Mathf.Max(OpcaoAtual - 1, 0);
  

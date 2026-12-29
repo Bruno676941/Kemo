@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Runtime.ExceptionServices;
 using TMPro;
 using Unity.VisualScripting;
 using UnityEngine;
@@ -15,12 +16,14 @@ public enum EstadoBatalha
     Derrota
 }
 
-public class SistemaBatalha: MonoBehaviour
+public class SistemaBatalha : MonoBehaviour
 {
     public EstadoBatalha estadoAtual;
     public int PlayerHP;
     public int PlayerHPMax;
     public bool defendendo = false;
+    public bool atacando = false;
+    public bool estadoNeutro;
     public int iniciativa;
 
     [Header("Referências")]
@@ -30,7 +33,7 @@ public class SistemaBatalha: MonoBehaviour
 
     public TMP_Text TextoTurno;
     public TMP_Text TextoPocoes;
-    
+
     [Header("Configurações da Barra de Vida Inimigo")]
     public Image BarraInimigo;
     public TMP_Text TextoNomeInimigo;
@@ -46,12 +49,14 @@ public class SistemaBatalha: MonoBehaviour
     public Button BotaoDefesa;
 
     public Button BotaoItem;
+    public Button BotaoFugir;
 
     public TMP_Text TextoResultado;
+    public TMP_Text TextoKemo;
     public Inventario inventario;
 
-    public Movimento movimentoJogador;
-    
+    private Movimento movimentoJogador;
+
 
     public List<Inimigo> inimigos = new List<Inimigo>();
     private Inimigo inimigoAtual;
@@ -74,8 +79,11 @@ public class SistemaBatalha: MonoBehaviour
     }
     void AtualizarVida()
     {
+        if (inimigoAtual == null)
+            return;
+
         InimigoVidaMax = Mathf.Max(1, inimigoAtual.HPMax);
-        InimigoVidaAtual = Mathf.Clamp(inimigoAtual.HP,0,InimigoVidaMax);
+        InimigoVidaAtual = Mathf.Clamp(inimigoAtual.HP, 0, InimigoVidaMax);
         float porcentagemVida = (float)InimigoVidaAtual / InimigoVidaMax;
         BarraInimigo.fillAmount = porcentagemVida;
 
@@ -102,19 +110,22 @@ public class SistemaBatalha: MonoBehaviour
     public void IniciarBatalha()
     {
         Debug.Log("BATALHA INICIADA: " + inimigoAtual.Nome);
+        TextoKemo.gameObject.SetActive(true);
+        TextoKemo.text = "O que Kemo irá fazer?";
+        movimentoJogador.enabled = false;
         PosicaoAnteriorJogador = movimentoJogador.transform.position;
         PosicaoAnteriorInimigo = inimigoObjetoAtual.transform.position;
-        Vector3 direcao =(inimigoObjetoAtual.transform.position - Jogador.position).normalized;
+        Vector3 direcao = (inimigoObjetoAtual.transform.position - Jogador.position).normalized;
 
         direcao.y = 0;
         Jogador.position -= direcao * 2f;
 
-       inimigoObjetoAtual.transform.position += direcao * 2f;
+        inimigoObjetoAtual.transform.position += direcao * 2f;
 
 
 
         inimigoObjetoAtual.GetComponent<InimigoIA>();
-            if (inimigoObjetoAtual.GetComponent<InimigoIA>() != null)
+        if (inimigoObjetoAtual.GetComponent<InimigoIA>() != null)
         {
             inimigoObjetoAtual.GetComponent<InimigoIA>().enabled = false;
         }
@@ -124,7 +135,7 @@ public class SistemaBatalha: MonoBehaviour
         Vector3 rotacao = Jogador.eulerAngles;
         Jogador.rotation = Quaternion.Euler(0, rotacao.y, 0);
         inimigoObjetoAtual.transform.LookAt(Jogador.transform);
-        if (SceneManager.GetActiveScene().name == "Fase2" )
+        if (SceneManager.GetActiveScene().name == "Fase2")
         {
             inimigoObjetoAtual.transform.Rotate(0, 90, 0);
         }
@@ -135,6 +146,9 @@ public class SistemaBatalha: MonoBehaviour
 
 
         inimigoAtual.HP = inimigoAtual.HPMax;
+        atacando = false;
+        defendendo = false;
+        estadoNeutro = true;
         AtualizarUI();
         PainelBatalha.SetActive(true);
         PainelKemo.SetActive(true);
@@ -145,8 +159,9 @@ public class SistemaBatalha: MonoBehaviour
         BotaoContinuar.SetActive(false);
         BotaoItem.gameObject.SetActive(true);
         BotaoDefesa.gameObject.SetActive(true);
+        BotaoFugir.gameObject.SetActive(true);
         DefinirPrimeiroTurno();
-        movimentoJogador.enabled = false;
+
 
 
     }
@@ -155,51 +170,67 @@ public class SistemaBatalha: MonoBehaviour
         if (estadoAtual != EstadoBatalha.TurnoJogador)
         {
             return;
+
         }
         defendendo = true;
+        estadoNeutro = false;
+
+        AtualizarUI();
+
         estadoAtual = EstadoBatalha.TurnoInimigo;
         BotaoDefesa.interactable = false;
         BotaoAtaque.interactable = false;
         BotaoItem.interactable = false;
         StartCoroutine(AtaqueInimigo());
-        
+
     }
     public void Atacar()
     {
         Debug.Log("Clique recebido");
+        atacando = true;
+        defendendo = false;
+        estadoNeutro = false;
+        TextoKemo.gameObject.SetActive(true);
         Debug.Log(estadoAtual);
         if (estadoAtual != EstadoBatalha.TurnoJogador)
         {
             return;
         }
 
-        inimigoAtual.HP -= statusJogador.dano;
+        atacando = true;
+        defendendo = false;
+        estadoNeutro = false;
+
+        TextoKemo.gameObject.SetActive(true);
         AtualizarUI();
+
+
+        inimigoAtual.HP -= statusJogador.dano;
         if (inimigoAtual.HP <= 0)
         {
 
             Destroy(inimigoObjetoAtual);
-            TextoResultado.text = "Voce venceu!";
             estadoAtual = EstadoBatalha.Vitoria;
-            
-            TextoResultado.text = "VOCE VENCEU!\n+" + inimigoAtual.Recompensa + " moedas";
+
+            TextoKemo.text = "Kemo venceu!\nVocê ganha " + inimigoAtual.Recompensa + "  moedas";
             estadoAtual = EstadoBatalha.Vitoria;
             inventario.Moedas += inimigoAtual.Recompensa;
             inventario.AtualizarInventario();
             BotaoContinuar.SetActive(true);
             TextoResultado.gameObject.SetActive(true);
+            TextoKemo.gameObject.SetActive(true);
             BotaoContinuar.SetActive(true);
             TextoTurno.gameObject.SetActive(false);
             BotaoAtaque.gameObject.SetActive(false);
             BotaoItem.gameObject.SetActive(false);
             BotaoDefesa.gameObject.SetActive(false);
-            movimentoJogador.enabled = true;
+            BotaoFugir.gameObject.SetActive(false);
             return;
         }
 
         if (PlayerHP <= 0)
         {
-            TextoResultado.text = "Game Over";
+            TextoKemo.text = "Game Over";
             estadoAtual = EstadoBatalha.Derrota;
             TextoTurno.gameObject.SetActive(false);
             BotaoAtaque.gameObject.SetActive(false);
@@ -249,10 +280,10 @@ public class SistemaBatalha: MonoBehaviour
         if (estadoAtual == EstadoBatalha.TurnoJogador)
         {
             TextoTurno.text = "Turno do Jogador";
-
             BotaoAtaque.interactable = true;
             BotaoItem.interactable = true;
             BotaoDefesa.interactable = true;
+            AtualizarUI();
         }
         else
         {
@@ -281,7 +312,7 @@ public class SistemaBatalha: MonoBehaviour
         {
             PlayerHP -= inimigoAtual.Dano;
         }
-       
+
 
         if (PlayerHP <= 0)
         {
@@ -294,11 +325,17 @@ public class SistemaBatalha: MonoBehaviour
             yield break;
         }
 
-        AtualizarUI();
+        atacando = false;
+        defendendo = false;
+        estadoNeutro = true;
 
         TextoResultado.gameObject.SetActive(false);
+
         estadoAtual = EstadoBatalha.TurnoJogador;
-        TextoTurno.text = "Turno do Jogador";
+        TextoTurno.text = "Turno do Jogador!";
+
+        AtualizarUI();
+
         BotaoAtaque.interactable = true;
         BotaoItem.interactable = true;
         BotaoDefesa.interactable = true;
@@ -319,18 +356,33 @@ public class SistemaBatalha: MonoBehaviour
         }
         else
             Jogador.position = PosicaoAnteriorJogador;
-        
+
         PainelBatalha.SetActive(false);
         PainelKemo.SetActive(false);
         PainelInimigo.SetActive(false);
+        PainelKemo.SetActive(false);
+        PainelInimigo.SetActive(false);
+        movimentoJogador.enabled = true;
     }
     void AtualizarUI()
     {
-        
+        if (atacando)
+        {
+            TextoKemo.text = "Kemo ataca!";
+        }
+        else if (defendendo)
+        {
+            TextoKemo.text = "Kemo defendeu!";
+        }
+        else if (estadoNeutro)
+        {
+            TextoKemo.text = "O que Kemo irá fazer?";
+        }
+
     }
     public void definirInimigo(string Nome, GameObject objeto)
     {
-        
+
         inimigoAtual = inimigos.Find(inimigo => inimigo.Nome == Nome);
         TextoNomeInimigo.text = inimigoAtual.Nome + "!";
         inimigoObjetoAtual = objeto;
@@ -354,6 +406,36 @@ public class SistemaBatalha: MonoBehaviour
         TextoTurno.gameObject.SetActive(true);
         BotaoDefesa.gameObject.SetActive(true);
     }
+
+    public void Fugir()
+    {
+        if (statusJogador.iniciativa > inimigoAtual.iniciativa)
+        {
+            StartCoroutine(EscaparBatalha());
+        }
+        else if (statusJogador.iniciativa == inimigoAtual.iniciativa)
+        {
+            int ChanceEscapar = UnityEngine.Random.Range(1, 3);
+
+            if (ChanceEscapar == 1)
+            {
+               
+                PainelBatalha.SetActive(false);
+            }
+            else
+            {
+                TextoKemo.text = "Kemo não conseguiu escapar!";
+                estadoAtual = EstadoBatalha.TurnoInimigo;
+            }
+        }
+        else if (statusJogador.iniciativa < inimigoAtual.iniciativa)
+        {
+            TextoKemo.text = "Kemo não conseguiu escapar!";
+            estadoAtual = EstadoBatalha.TurnoInimigo;
+        }
+    }
+
+
     public void UsarPocao()
     {
         if (estadoAtual != EstadoBatalha.TurnoJogador)
@@ -367,7 +449,7 @@ public class SistemaBatalha: MonoBehaviour
             inventario.AtualizarInventario();
             AtualizarUI();
             estadoAtual = EstadoBatalha.TurnoInimigo;
-            TextoTurno.text = "Turno do Inimigo";
+            TextoTurno.text = "Turno do inimigo!";
             BotaoAtaque.interactable = false;
             BotaoItem.interactable = false;
             PainelItem.SetActive(false);
@@ -378,6 +460,16 @@ public class SistemaBatalha: MonoBehaviour
             StartCoroutine(AtaqueInimigo());
         }
     }
+    IEnumerator EscaparBatalha() {
+
+        
+        TextoKemo.text = "Kemo escapou!";
+        yield return new WaitForSeconds(2f);
+        PainelBatalha.SetActive(false);
+        movimentoJogador.enabled = true;
+
+    }
 
 }
+
 

@@ -29,9 +29,19 @@ public class Movimento : MonoBehaviour
     {
         controller = GetComponent<CharacterController>();
     }
+    void Awake()
+    {
+        Debug.Log("MOVIMENTO FOI INICIADO!");
+        Debug.Log("Componente habilitado: " + enabled);
+        Debug.Log("Objeto ativo: " + gameObject.activeInHierarchy);
+        Time.timeScale = 1f;
+        pausado = false;
+    }
 
     void Update()
     {
+     
+
         float movimentoHorizontal = Input.GetAxis("Horizontal");
         float movimentoVertical = Input.GetAxis("Vertical");
 
@@ -108,6 +118,7 @@ public class Movimento : MonoBehaviour
     }
     public void Sair()
     {
+        Time.timeScale = 1f;
         SceneManager.LoadScene("Menu");
     }
     public void Opções()

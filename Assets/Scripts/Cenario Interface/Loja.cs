@@ -11,7 +11,7 @@ public class Loja : MonoBehaviour
 
 
     public Inventario inventario;
-
+    private Movimento movimentojogador;
     public TMP_Text TextoItemPocao;
     public TMP_Text TextoItemChave;
     public TMP_Text seudinheiro;
@@ -21,6 +21,7 @@ public class Loja : MonoBehaviour
     private void Start()
     {
         AtualizarLoja();
+        
         cursorLoja = Cursor.GetComponent<CursorLoja>();
         cursorLoja.OpcaoAtual = 0;
         seudinheiro.text = " " + inventario.Moedas;
@@ -72,6 +73,7 @@ public class Loja : MonoBehaviour
     public void Sair()
     {
         PainelLoja.SetActive(false);
+        movimentojogador.enabled = true;
     }
     private void OnTriggerEnter(Collider other)
     {
@@ -79,6 +81,11 @@ public class Loja : MonoBehaviour
         {
             Debug.Log("Entrou na loja");
             jogadorNaLoja = true;
+            movimentojogador = other.GetComponent<Movimento>();
+
+            if (movimentojogador == null)
+                movimentojogador = other.GetComponentInParent<Movimento>();
+            movimentojogador.enabled = false;
         }
     }
 
@@ -88,6 +95,7 @@ public class Loja : MonoBehaviour
         {
             jogadorNaLoja = false;
             PainelLoja.SetActive(false);
+            movimentojogador.enabled = true;
         }
     }
 
@@ -108,11 +116,11 @@ public class Loja : MonoBehaviour
             TextoItemPocao.gameObject.SetActive(false);
             TextoItemChave.gameObject.SetActive(true);
         }
-        if (Input.GetKeyDown(KeyCode.DownArrow))
+        if (Input.GetKeyDown(KeyCode.DownArrow) || (Input.GetKeyDown(KeyCode.S)))
         {
             cursorLoja.OpcaoAtual = Mathf.Min(cursorLoja.OpcaoAtual + 1, cursorLoja.QuantidadeOpcoes - 1);
         }
-        if (Input.GetKeyDown(KeyCode.UpArrow))
+        if (Input.GetKeyDown(KeyCode.UpArrow) || (Input.GetKeyDown(KeyCode.W)))
         {
             cursorLoja.OpcaoAtual = Mathf.Max(cursorLoja.OpcaoAtual - 1, 0);
         }
