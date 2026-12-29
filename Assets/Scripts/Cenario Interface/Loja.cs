@@ -1,62 +1,83 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class Loja : MonoBehaviour
 {
     public GameObject PainelLoja;
+    public GameObject Cursor;
 
     private bool jogadorNaLoja;
 
-    public TMP_Text TextoEntradaLoja;
 
     public Inventario inventario;
 
-    public TMP_Text TextoMoedasLoja;
-    public TMP_Text TextoItemLoja;
-    public TMP_Text TextoItemLoja2;
+    public TMP_Text TextoItemPocao;
+    public TMP_Text TextoItemChave;
+    public TMP_Text seudinheiro;
+
+    private CursorLoja cursorLoja;
 
     private void Start()
     {
-        TextoEntradaLoja.gameObject.SetActive(false);
-        TextoItemLoja.text =
-       "🧪 Poção de Vida | Cura 10 HP | Preço: 10 moedas"; 
+        AtualizarLoja();
+        cursorLoja = Cursor.GetComponent<CursorLoja>();
+        cursorLoja.OpcaoAtual = 0;
+        seudinheiro.text = " " + inventario.Moedas;
+        TextoItemPocao.text =
+       " > Poção de vida \n\n > Cura 10 de HP \n\n > Custa 10 moedas"; 
 
-        TextoItemLoja2.text = "✌ Chave | Abre portas trancadas | Preço: 20 moedas";
+        TextoItemChave.text = " > Chave simples \n\n > Abre portas trancadas \n\n > Custa 5 moedas";
     }
     void AtualizarLoja()
     {
-        TextoMoedasLoja.text =
-            "Moedas:        " + inventario.Moedas;
+        seudinheiro.text = " " + inventario.Moedas;
     }
 
-    public void ComprarPocao()
+    public void Comprar()
     {
-        if (inventario.Moedas >= 10)
+ 
+        if (cursorLoja.OpcaoAtual == 0)
         {
-            inventario.Moedas -= 10;
-            inventario.Pocoes += 1;
+            if (inventario.Moedas >= 10)
+            {
+                inventario.Moedas -= 10;
+                inventario.Pocoes += 1;
+                inventario.AtualizarInventario();
+                AtualizarLoja();
+            }
+            else
+            {
+                Debug.Log("Moedas insuficientes para comprar Poção de Vida.");
+                return;
+            }
 
-            inventario.AtualizarInventario();
-            AtualizarLoja();
+        }
+        else if (cursorLoja.OpcaoAtual == 1)
+        {
+            if (inventario.Moedas >= 5)
+            {
+                inventario.Moedas -= 5;
+                inventario.Chaves += 1;
+                inventario.AtualizarInventario();
+                AtualizarLoja();
+            }
+            else
+            {
+                Debug.Log("Moedas insuficientes para comprar Chave.");
+                return;
+            }
         }
     }
-    public void ComprarChave()
+    public void Sair()
     {
-        if (inventario.Moedas >= 20)
-        {
-            inventario.Moedas -= 20;
-            inventario.Chaves += 1;
-            inventario.AtualizarInventario();
-            AtualizarLoja();
-        }
+        PainelLoja.SetActive(false);
     }
     private void OnTriggerEnter(Collider other)
     {
         if (other.CompareTag("Player"))
         {
             Debug.Log("Entrou na loja");
-            TextoEntradaLoja.text = "Bem-vindo à loja!\n Aperte E para abri-la";
-            TextoEntradaLoja.gameObject.SetActive(true);
             jogadorNaLoja = true;
         }
     }
@@ -65,7 +86,6 @@ public class Loja : MonoBehaviour
     {
         if (other.CompareTag("Player"))
         {
-            TextoEntradaLoja.gameObject.SetActive(false);
             jogadorNaLoja = false;
             PainelLoja.SetActive(false);
         }
@@ -76,8 +96,25 @@ public class Loja : MonoBehaviour
         if (jogadorNaLoja && Input.GetKeyDown(KeyCode.E))
         {
             PainelLoja.SetActive(true);
-            TextoEntradaLoja.gameObject.SetActive(false);
             AtualizarLoja();
+        }
+        if (cursorLoja.OpcaoAtual == 0)
+        {
+            TextoItemChave.gameObject.SetActive(false);
+            TextoItemPocao.gameObject.SetActive(true);
+        }
+        else if (cursorLoja.OpcaoAtual == 1)
+        {
+            TextoItemPocao.gameObject.SetActive(false);
+            TextoItemChave.gameObject.SetActive(true);
+        }
+        if (Input.GetKeyDown(KeyCode.DownArrow))
+        {
+            cursorLoja.OpcaoAtual = Mathf.Min(cursorLoja.OpcaoAtual + 1, cursorLoja.QuantidadeOpcoes - 1);
+        }
+        if (Input.GetKeyDown(KeyCode.UpArrow))
+        {
+            cursorLoja.OpcaoAtual = Mathf.Max(cursorLoja.OpcaoAtual - 1, 0);
         }
     }
 
