@@ -6,6 +6,7 @@ using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using ColorUtility = UnityEngine.ColorUtility;
 public enum EstadoBatalha
 {
     TurnoJogador,
@@ -18,6 +19,7 @@ public class SistemaBatalha: MonoBehaviour
 {
     public EstadoBatalha estadoAtual;
     public int PlayerHP;
+    public int PlayerHPMax;
     public bool defendendo = false;
     public int iniciativa;
 
@@ -25,16 +27,20 @@ public class SistemaBatalha: MonoBehaviour
     public Transform Jogador;
     public Vector3 PosicaoAnteriorJogador;
     public Vector3 PosicaoAnteriorInimigo;
-    public TMP_Text PlayerHPTexto;
-    public TMP_Text InimigoHPTexto;
 
     public TMP_Text TextoTurno;
     public TMP_Text TextoPocoes;
+    
+    [Header("Configurações da Barra de Vida Inimigo")]
+    public Image BarraInimigo;
+    public TMP_Text TextoNomeInimigo;
 
     [Header("Canvas")]
     public GameObject PainelBatalha;
 
     public GameObject BotaoContinuar;
+    public GameObject PainelKemo;
+    public GameObject PainelInimigo;
 
     public Button BotaoAtaque;
     public Button BotaoDefesa;
@@ -49,6 +55,8 @@ public class SistemaBatalha: MonoBehaviour
 
     public List<Inimigo> inimigos = new List<Inimigo>();
     private Inimigo inimigoAtual;
+    private int InimigoVidaMax;
+    private int InimigoVidaAtual;
     private GameObject inimigoObjetoAtual;
 
     public StatusJogador statusJogador;
@@ -57,12 +65,39 @@ public class SistemaBatalha: MonoBehaviour
     public GameObject PainelGameOver;
     void Start()
     {
-
-        AtualizarUI();
+        AtualizarVida();
         statusJogador.InicializarStatus();
         PlayerHP = statusJogador.vida;
+        PlayerHPMax = statusJogador.vida;
         PainelGameOver.SetActive(false);
         AtualizarUI();
+    }
+    void AtualizarVida()
+    {
+        InimigoVidaMax = Mathf.Max(1, inimigoAtual.HPMax);
+        InimigoVidaAtual = Mathf.Clamp(inimigoAtual.HP,0,InimigoVidaMax);
+        float porcentagemVida = (float)InimigoVidaAtual / InimigoVidaMax;
+        BarraInimigo.fillAmount = porcentagemVida;
+
+        if (porcentagemVida >= 0.5f)
+        {
+            ColorUtility.TryParseHtmlString("#a2e892", out Color cor);
+            BarraInimigo.color = cor;
+        }
+        else if (porcentagemVida >= 0.2f)
+        {
+            ColorUtility.TryParseHtmlString("#f2c750", out Color cor);
+            BarraInimigo.color = cor;
+        }
+        else
+        {
+            ColorUtility.TryParseHtmlString("#e84a5f", out Color cor);
+            BarraInimigo.color = cor;
+        }
+    }
+    private void Update()
+    {
+        AtualizarVida();
     }
     public void IniciarBatalha()
     {
@@ -102,8 +137,8 @@ public class SistemaBatalha: MonoBehaviour
         inimigoAtual.HP = inimigoAtual.HPMax;
         AtualizarUI();
         PainelBatalha.SetActive(true);
-        PlayerHPTexto.gameObject.SetActive(true);
-        InimigoHPTexto.gameObject.SetActive(true);
+        PainelKemo.SetActive(true);
+        PainelInimigo.SetActive(true);
         TextoTurno.gameObject.SetActive(true);
         BotaoAtaque.gameObject.SetActive(true);
         TextoResultado.gameObject.SetActive(false);
@@ -154,8 +189,6 @@ public class SistemaBatalha: MonoBehaviour
             BotaoContinuar.SetActive(true);
             TextoResultado.gameObject.SetActive(true);
             BotaoContinuar.SetActive(true);
-            PlayerHPTexto.gameObject.SetActive(false);
-            InimigoHPTexto.gameObject.SetActive(false);
             TextoTurno.gameObject.SetActive(false);
             BotaoAtaque.gameObject.SetActive(false);
             BotaoItem.gameObject.SetActive(false);
@@ -168,8 +201,6 @@ public class SistemaBatalha: MonoBehaviour
         {
             TextoResultado.text = "Game Over";
             estadoAtual = EstadoBatalha.Derrota;
-            PlayerHPTexto.gameObject.SetActive(false);
-            InimigoHPTexto.gameObject.SetActive(false);
             TextoTurno.gameObject.SetActive(false);
             BotaoAtaque.gameObject.SetActive(false);
             BotaoItem.gameObject.SetActive(false);
@@ -256,8 +287,6 @@ public class SistemaBatalha: MonoBehaviour
         {
             estadoAtual = EstadoBatalha.Derrota;
 
-            PlayerHPTexto.text = "Game Over";
-
             BotaoContinuar.SetActive(false);
 
             PainelGameOver.SetActive(true);
@@ -292,20 +321,18 @@ public class SistemaBatalha: MonoBehaviour
             Jogador.position = PosicaoAnteriorJogador;
         
         PainelBatalha.SetActive(false);
-     }
+        PainelKemo.SetActive(false);
+        PainelInimigo.SetActive(false);
+    }
     void AtualizarUI()
     {
-        PlayerHPTexto.text = "Heroi HP: " + PlayerHP;
         
-        if (inimigoAtual != null)
-        {
-            InimigoHPTexto.text = inimigoAtual.Nome + " HP: " + inimigoAtual.HP;
-        }
     }
     public void definirInimigo(string Nome, GameObject objeto)
     {
         
         inimigoAtual = inimigos.Find(inimigo => inimigo.Nome == Nome);
+        TextoNomeInimigo.text = inimigoAtual.Nome + "!";
         inimigoObjetoAtual = objeto;
     }
     public void AbrirItens()
@@ -313,8 +340,6 @@ public class SistemaBatalha: MonoBehaviour
         PainelItem.SetActive(true);
         BotaoAtaque.gameObject.SetActive(false);
         BotaoItem.gameObject.SetActive(false);
-        PlayerHPTexto.gameObject.SetActive(false);
-        InimigoHPTexto.gameObject.SetActive(false);
         TextoTurno.gameObject.SetActive(false);
         BotaoDefesa.gameObject.SetActive(false);
         TextoPocoes.text =
@@ -327,8 +352,6 @@ public class SistemaBatalha: MonoBehaviour
         BotaoAtaque.gameObject.SetActive(true);
         BotaoItem.gameObject.SetActive(true);
         TextoTurno.gameObject.SetActive(true);
-        PlayerHPTexto.gameObject.SetActive(true);
-        InimigoHPTexto.gameObject.SetActive(true);
         BotaoDefesa.gameObject.SetActive(true);
     }
     public void UsarPocao()
@@ -352,8 +375,6 @@ public class SistemaBatalha: MonoBehaviour
             BotaoAtaque.gameObject.SetActive(true);
             BotaoItem.gameObject.SetActive(true);
             TextoTurno.gameObject.SetActive(true);
-            PlayerHPTexto.gameObject.SetActive(true);
-            InimigoHPTexto.gameObject.SetActive(true);
             StartCoroutine(AtaqueInimigo());
         }
     }
