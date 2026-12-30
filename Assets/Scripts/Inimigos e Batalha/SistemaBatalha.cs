@@ -55,8 +55,7 @@ public class SistemaBatalha : MonoBehaviour
     public TMP_Text TextoKemo;
     public Inventario inventario;
 
-    private Movimento movimentoJogador;
-
+    [SerializeField] public Movimento movimentoJogador; 
 
     public List<Inimigo> inimigos = new List<Inimigo>();
     private Inimigo inimigoAtual;
@@ -349,14 +348,16 @@ public class SistemaBatalha : MonoBehaviour
     }
     public void Continuar()
     {
+
         if (SceneManager.GetActiveScene().name == "Fase1" || SceneManager.GetActiveScene().name == "Fase4")
         {
             Jogador.position =
     PosicaoAnteriorJogador + Vector3.up * 1f;
         }
         else
-            Jogador.position = PosicaoAnteriorJogador;
-
+        {
+            PosicaoAnteriorJogador = Jogador.position;
+        }
         PainelBatalha.SetActive(false);
         PainelKemo.SetActive(false);
         PainelInimigo.SetActive(false);
