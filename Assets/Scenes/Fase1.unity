@@ -1970,6 +1970,7 @@ MonoBehaviour:
   TextoResultado: {fileID: 1152578920}
   TextoKemo: {fileID: 1939512062}
   inventario: {fileID: 1504809652}
+  movimentoJogador: {fileID: 1549889355}
   inimigos:
   - Nome: Slime
     HP: 5
@@ -4691,7 +4692,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &612345228
 MonoBehaviour:
   m_ObjectHideFlags: 0

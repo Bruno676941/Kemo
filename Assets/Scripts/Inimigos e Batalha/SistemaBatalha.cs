@@ -55,7 +55,7 @@ public class SistemaBatalha : MonoBehaviour
     public TMP_Text TextoKemo;
     public Inventario inventario;
 
-    private Movimento movimentoJogador;
+    [SerializeField] private Movimento movimentoJogador;
 
 
     public List<Inimigo> inimigos = new List<Inimigo>();
