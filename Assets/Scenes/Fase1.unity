@@ -601,7 +601,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &73854650
 RectTransform:
   m_ObjectHideFlags: 0
@@ -615,11 +615,11 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1667451562}
-  m_Father: {fileID: 1600079204}
+  m_Father: {fileID: 677362030}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 263, y: 0}
+  m_AnchoredPosition: {x: 440, y: -218}
   m_SizeDelta: {x: 160, y: 30}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &73854651
@@ -1970,6 +1970,7 @@ MonoBehaviour:
   TextoResultado: {fileID: 1152578920}
   TextoKemo: {fileID: 1939512062}
   inventario: {fileID: 1504809652}
+  movimentoJogador: {fileID: 1549889355}
   inimigos:
   - Nome: Slime
     HP: 5
@@ -2634,7 +2635,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &344180554
 RectTransform:
   m_ObjectHideFlags: 0
@@ -5036,6 +5037,7 @@ RectTransform:
   - {fileID: 1187416556}
   - {fileID: 1420858665}
   - {fileID: 344180554}
+  - {fileID: 73854650}
   - {fileID: 1600079204}
   - {fileID: 1989366873}
   - {fileID: 714808999}
@@ -9728,7 +9730,7 @@ AudioSource:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1250429859}
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: -9115414556569493504, guid: 78c5f14ca18d1d1499c33dfd5880b980, type: 2}
   m_audioClip: {fileID: 0}
@@ -10457,7 +10459,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1343551229
 Transform:
   m_ObjectHideFlags: 0
@@ -11285,7 +11287,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1420858665
 RectTransform:
   m_ObjectHideFlags: 0
@@ -13067,7 +13069,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1600079204
 RectTransform:
   m_ObjectHideFlags: 0
@@ -13081,7 +13083,6 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1996140222}
-  - {fileID: 73854650}
   m_Father: {fileID: 677362030}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
@@ -16815,7 +16816,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1989366873
 RectTransform:
   m_ObjectHideFlags: 0
