@@ -10,6 +10,7 @@ public class CursorBatalha : MonoBehaviour
     public RectTransform Cursor;
     public Image cursorImage;
     public Button[] botoes;
+    public GameObject BotoesDesl;
     public RectTransform posicaoContinuar;
 
     [Header("Configs")]
@@ -32,10 +33,12 @@ public class CursorBatalha : MonoBehaviour
     void OnEnable()
     {
         PiscaPisca = StartCoroutine(PiscarCursor());
+        BotoesDesl.SetActive(true);
     }
 
     void OnDisable()
     {
+        BotoesDesl.SetActive(false);
         if (PiscaPisca != null)
         {
             StopCoroutine(PiscaPisca);

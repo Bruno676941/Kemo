@@ -32,7 +32,6 @@ public class SistemaBatalha : MonoBehaviour
     public Vector3 PosicaoAnteriorInimigo;
 
     public TMP_Text TextoTurno;
-    public TMP_Text TextoPocoes;
 
     [Header("Configurações da Barra de Vida Inimigo")]
     public Image BarraInimigo;
@@ -392,9 +391,8 @@ public class SistemaBatalha : MonoBehaviour
         BotaoItem.gameObject.SetActive(false);
         TextoTurno.gameObject.SetActive(false);
         BotaoDefesa.gameObject.SetActive(false);
-        TextoPocoes.text =
-    "Pocoes: " + inventario.Pocoes;
-    }
+        BotaoFugir.gameObject.SetActive(false);
+           }
     public void FecharItens()
     {
         PainelItem.SetActive(false);
@@ -403,6 +401,7 @@ public class SistemaBatalha : MonoBehaviour
         BotaoItem.gameObject.SetActive(true);
         TextoTurno.gameObject.SetActive(true);
         BotaoDefesa.gameObject.SetActive(true);
+        BotaoFugir.gameObject.SetActive(true);
     }
 
     public void Fugir()
@@ -445,6 +444,7 @@ public class SistemaBatalha : MonoBehaviour
             PlayerHP += 10;
             inventario.Pocoes -= 1;
             inventario.AtualizarInventario();
+            TextoKemo.text = "Kemo se cura!";
             AtualizarUI();
             estadoAtual = EstadoBatalha.TurnoInimigo;
             TextoTurno.text = "Turno do inimigo!";
@@ -454,6 +454,8 @@ public class SistemaBatalha : MonoBehaviour
             PainelBatalha.SetActive(true);
             BotaoAtaque.gameObject.SetActive(true);
             BotaoItem.gameObject.SetActive(true);
+            BotaoDefesa.gameObject.SetActive(true);
+            BotaoFugir.gameObject.SetActive(true);
             TextoTurno.gameObject.SetActive(true);
             StartCoroutine(AtaqueInimigo());
         }
